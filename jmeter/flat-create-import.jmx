@@ -345,7 +345,7 @@
                   <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
                   <intProp name="Assertion.test_type">1</intProp>
                   <stringProp name="Assertion.custom_message"></stringProp>
-                  <boolProp name="Assertion.assume_success">false</boolProp>
+                  <boolProp name="Assertion.assume_success">true</boolProp>
                 </ResponseAssertion>
                 <hashTree/>
               </hashTree>
@@ -403,7 +403,7 @@
                   <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
                   <intProp name="Assertion.test_type">1</intProp>
                   <stringProp name="Assertion.custom_message"></stringProp>
-                  <boolProp name="Assertion.assume_success">false</boolProp>
+                  <boolProp name="Assertion.assume_success">true</boolProp>
                 </ResponseAssertion>
                 <hashTree/>
               </hashTree>

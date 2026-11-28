@@ -7,7 +7,6 @@ import com.example.is_lab1.dto.flat.FlatImportRequest;
 import com.example.is_lab1.dto.flat.FlatRequest;
 import com.example.is_lab1.dto.flat.FlatResponse;
 import com.example.is_lab1.entities.*;
-import com.example.is_lab1.entities.importHistory.ImportStatus;
 import com.example.is_lab1.entities.importHistory.ImportType;
 import com.example.is_lab1.exceptions.FlatAlreadyExistsException;
 import com.example.is_lab1.exceptions.DataConflictException;
@@ -237,9 +236,13 @@ public class FlatService {
             maxAttempts = 3,
             backoff = @Backoff(delay = 100)
     )
-    @Transactional(isolation = Isolation.SERIALIZABLE)
-    public List<FlatResponse> importFlatsFromFile(User user, MultipartFile file, LocalDateTime createdAt) throws IOException {
-        FlatImportRequest request = objectMapper.readValue(file.getInputStream(), FlatImportRequest.class);
+    @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = IOException.class)
+    public List<FlatResponse> importFlatsFromFile(User user, MultipartFile file, LocalDateTime startedAt,
+                                                 String objectKey, String filename) throws IOException {
+        FlatImportRequest request;
+        try (var input = file.getInputStream()) {
+            request = objectMapper.readValue(input, FlatImportRequest.class);
+        }
         List<FlatRequest> flatRequests = request.flatRequests();
 
 
@@ -295,7 +298,7 @@ public class FlatService {
 
         List<FlatResponse> result = importFlats(flatRequests);
 
-        saveImport(user, ImportStatus.SUCCESS, result.size(), createdAt);
+        importHistoryService.saveSuccessfullyImport(user, ImportType.FLAT, result.size(), startedAt, objectKey, filename);
         sendWsEventAfterCommit(ChangeEvent.of(ChangeEvent.EntityType.FLAT, ChangeEvent.ActionType.CREATE, null));
         return result;
     }
@@ -392,16 +395,6 @@ public class FlatService {
         if (!requestedHouseIds.isEmpty()) {
             throw new HouseNotFoundException("Houses not found: " + requestedHouseIds);
         }
-    }
-
-    private void saveImport(User user, ImportStatus status, int result,LocalDateTime createdAt){
-        importHistoryService.saveSuccessfullyImport(
-                user,
-                ImportType.FLAT,
-                status,
-                result,
-                createdAt);
-
     }
 
 

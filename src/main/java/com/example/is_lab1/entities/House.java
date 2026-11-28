@@ -15,6 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @Entity
+@Cacheable
 @Table(name = "house")
 public class House {
 

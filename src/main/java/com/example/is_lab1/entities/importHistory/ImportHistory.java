@@ -36,4 +36,10 @@ public class ImportHistory {
 
     @Column(name = "started_at", nullable = false)
     private LocalDateTime startedAt;
+
+    @Column(name = "object_key")
+    private String objectKey;
+
+    @Column(name = "file_name")
+    private String fileName;
 }

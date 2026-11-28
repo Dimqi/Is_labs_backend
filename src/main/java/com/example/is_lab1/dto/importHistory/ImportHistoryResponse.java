@@ -11,7 +11,9 @@ public record ImportHistoryResponse(
         ImportType importType,
         String username,
         Integer recordsCount,
-        LocalDateTime startedAt
+        LocalDateTime startedAt,
+        String fileName,
+        String downloadUrl
 ) {
     public static ImportHistoryResponse fromEntity(ImportHistory importHistory) {
         return new ImportHistoryResponse(
@@ -20,7 +22,9 @@ public record ImportHistoryResponse(
                 importHistory.getImportType(),
                 importHistory.getUser().getUsername(),
                 importHistory.getRecordsCount(),
-                importHistory.getStartedAt()
+                importHistory.getStartedAt(),
+                importHistory.getFileName(),
+                importHistory.getObjectKey() == null ? null : "/api/importHistory/" + importHistory.getId() + "/file"
         );
     }
 }

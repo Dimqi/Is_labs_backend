@@ -8,6 +8,7 @@ import lombok.*;
 @Getter
 @Setter
 @Entity
+@Cacheable
 @Table(name = "flats")
 @Builder
 @NoArgsConstructor

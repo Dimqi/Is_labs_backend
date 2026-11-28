@@ -10,7 +10,6 @@ import com.example.is_lab1.entities.Coordinates;
 import com.example.is_lab1.entities.Flat;
 import com.example.is_lab1.entities.House;
 import com.example.is_lab1.entities.User;
-import com.example.is_lab1.entities.importHistory.ImportStatus;
 import com.example.is_lab1.entities.importHistory.ImportType;
 import com.example.is_lab1.exceptions.CoordinatesAlreadyExistException;
 import com.example.is_lab1.exceptions.DataConflictException;
@@ -241,14 +240,13 @@ public class HouseService {
             maxAttempts = 3,
             backoff = @Backoff(delay = 100)
     )
-    @Transactional(isolation = Isolation.SERIALIZABLE)
-    public List<HouseResponse> importHousesFromFile(User user, MultipartFile file, LocalDateTime startedAt)
-            throws IOException {
-
-        HouseImportRequest request = objectMapper.readValue(
-                file.getInputStream(),
-                HouseImportRequest.class
-        );
+    @Transactional(isolation = Isolation.SERIALIZABLE, rollbackFor = IOException.class)
+    public List<HouseResponse> importHousesFromFile(User user, MultipartFile file, LocalDateTime startedAt,
+                                                    String objectKey, String filename) throws IOException {
+        HouseImportRequest request;
+        try (var input = file.getInputStream()) {
+            request = objectMapper.readValue(input, HouseImportRequest.class);
+        }
 
         Set<ConstraintViolation<HouseImportRequest>> violations =
                 validator.validate(request);
@@ -290,7 +288,7 @@ public class HouseService {
 
         List<HouseResponse> result = importHouses(request.houseRequests());
 
-        saveImport(user, ImportStatus.SUCCESS, result.size(), startedAt);
+        importHistoryService.saveSuccessfullyImport(user, ImportType.HOUSE, result.size(), startedAt, objectKey, filename);
         sendWsEventAfterCommit(ChangeEvent.of(ChangeEvent.EntityType.HOUSE, ChangeEvent.ActionType.CREATE, null));
         return result;
     }
@@ -336,16 +334,6 @@ public class HouseService {
         }
 
         return Optional.empty();
-    }
-
-    private void saveImport(User user, ImportStatus status, int result,LocalDateTime startedAt){
-        importHistoryService.saveSuccessfullyImport(
-                user,
-                ImportType.HOUSE,
-                status,
-                result,
-                startedAt);
-
     }
 
 
